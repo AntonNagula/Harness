@@ -55,3 +55,6 @@ nunit-*.xml
 
 # JetBrains Rider
 .idea/
+
+# Harness default agent workspace
+.harness-workspace/
