@@ -23,7 +23,11 @@ public sealed class ReadFileTool : ITool
     public async Task<string> ExecuteAsync(JsonElement arguments, CancellationToken ct)
     {
         var path = _ws.Resolve(Args.Required(arguments, "path"));
-        if (!File.Exists(path)) throw new ToolException($"File not found: {_ws.Relative(path)}");
+        if (!File.Exists(path))
+        {
+            throw new ToolException($"File not found: {_ws.Relative(path)}");
+        }
+
         return await File.ReadAllTextAsync(path, ct);
     }
 }

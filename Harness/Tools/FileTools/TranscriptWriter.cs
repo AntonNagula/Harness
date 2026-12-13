@@ -23,7 +23,7 @@ public sealed class TranscriptWriter
 
     public async Task WriteAsync(Message[] transcript)
     {
-        if (transcript is null)
+        if (transcript is null || transcript.Length == 0)
         {
             return;
         }
