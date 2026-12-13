@@ -22,6 +22,3 @@ public sealed record Message(
 {
     public bool HasToolCalls => ToolCalls is { Count: > 0 };
 }
-
-/// <summary>What a provider needs to describe a tool to the model.</summary>
-public sealed record ToolDefinition(string Name, string Description, JsonElement InputSchema);

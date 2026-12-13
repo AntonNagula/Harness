@@ -22,8 +22,8 @@ public sealed class ShellTool : ITool
         "run_shell",
         "Run a shell command in the workspace directory and return exit code, stdout and stderr.",
         Args.Schema("""
-            {"type":"object","properties":{"command":{"type":"string"},"timeout_seconds":{"type":"integer"}},"required":["command"]}
-            """));
+                    {"type":"object","properties":{"command":{"type":"string"},"timeout_seconds":{"type":"integer"}},"required":["command"]}
+                    """));
 
     public async Task<string> ExecuteAsync(JsonElement arguments, CancellationToken ct)
     {
@@ -33,6 +33,7 @@ public sealed class ShellTool : ITool
         var psi = OperatingSystem.IsWindows()
             ? new ProcessStartInfo("cmd.exe", $"/d /s /c \"{command}\"")
             : new ProcessStartInfo("/bin/sh", ["-c", command]);
+
         psi.WorkingDirectory = _ws.Root;
         psi.RedirectStandardOutput = true;
         psi.RedirectStandardError = true;

@@ -1,3 +1,5 @@
+using Harness.Models;
+
 namespace Harness.Llm;
 
 /// <summary>

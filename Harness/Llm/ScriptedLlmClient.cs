@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Harness.Models;
 
 namespace Harness.Llm;
 
@@ -12,7 +13,10 @@ public sealed class ScriptedLlmClient : ILlmClient
     private readonly IReadOnlyList<Message> _steps;
     private int _next;
 
-    public ScriptedLlmClient(IReadOnlyList<Message> steps) => _steps = steps;
+    public ScriptedLlmClient(IReadOnlyList<Message> steps)
+    {
+        _steps = steps;
+    }
 
     public static ScriptedLlmClient FromFile(string path) => FromJson(File.ReadAllText(path));
 
@@ -40,8 +44,10 @@ public sealed class ScriptedLlmClient : ILlmClient
                     calls.Add(new ToolCall($"call_{++callNo}", name, args));
                 }
             }
+
             steps.Add(new Message(Role.Assistant, text, calls));
         }
+
         return new ScriptedLlmClient(steps);
     }
 

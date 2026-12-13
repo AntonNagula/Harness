@@ -19,8 +19,10 @@ public class Program
 
     internal static async Task<int> Main(string[] args)
     {
-        string? script = null, transcript = null, task = null;
-        var workspaceDir = ".harness-workspace";
+        string? script = "C:\\pet_projects\\net_10\\Harness\\scripts\\demo.json";
+        var transcript = "C:\\pet_projects\\tesat\\answers.json";
+        var task = "count files";
+        var workspaceDir = "C:\\pet_projects\\tesat"; //".harness-workspace";
         var maxSteps = 20;
 
         for (var i = 0; i < args.Length; i++)
@@ -46,9 +48,10 @@ public class Program
 
         var workspace = new Workspace(workspaceDir);
         var agent = new AgentLoop(
-            ScriptedLlmClient.FromFile(script),
-            ToolRegistry.Default(workspace),
-            new AgentOptions { MaxSteps = maxSteps });
+            llm: ScriptedLlmClient.FromFile(script),
+            tools: ToolRegistry.Default(workspace),
+            options: new AgentOptions { MaxSteps = maxSteps });
+
         agent.MessageAdded += Print;
 
         Console.WriteLine($"workspace: {workspace.Root}");

@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Harness.Llm;
+using Harness.Models;
 
 namespace Harness.Tools.Interfaces;
 
