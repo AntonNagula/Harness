@@ -38,9 +38,17 @@ public sealed class ScriptedLlmClient : ILlmClient
                 {
                     var name = call.GetProperty("name").GetString()
                                ?? throw new FormatException("tool_calls[].name is required.");
-                    var args = call.TryGetProperty("arguments", out var a)
-                        ? a.Clone()
-                        : JsonDocument.Parse("{}").RootElement.Clone();
+
+                    JsonElement args;
+                    if (call.TryGetProperty("arguments", out var a))
+                    {
+                        args = a.Clone();
+                    }
+                    else
+                    {
+                        args = JsonDocument.Parse("{}").RootElement.Clone();
+                    }
+
                     calls.Add(new ToolCall($"call_{++callNo}", name, args));
                 }
             }
@@ -51,14 +59,16 @@ public sealed class ScriptedLlmClient : ILlmClient
         return new ScriptedLlmClient(steps);
     }
 
-    public Task<Message> CompleteAsync(
-        IReadOnlyList<Message> history,
-        IReadOnlyList<ToolDefinition> tools,
+    public Task<Message> CompleteAsync(IReadOnlyList<Message> history, IReadOnlyList<ToolDefinition> tools,
         CancellationToken ct = default)
     {
-        var msg = _next < _steps.Count
-            ? _steps[_next++]
-            : new Message(Role.Assistant, "(script finished)");
-        return Task.FromResult(msg);
+        if (_next < _steps.Count)
+        {
+            var msg = _steps[_next++];
+            return Task.FromResult(msg);
+        }
+
+        var msg2 = new Message(Role.Assistant, "(script finished)");
+        return Task.FromResult(msg2);
     }
 }

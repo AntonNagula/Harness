@@ -13,7 +13,7 @@ public class Program
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         Console.InputEncoding = System.Text.Encoding.UTF8;
 
-        var script = "C:\\pet_projects\\net_10\\Harness\\scripts\\demo.json";
+        string? script = "C:\\pet_projects\\net_10\\Harness\\scripts\\demo.json";
         // var transcript = "C:\\pet_projects\\tesat\\answers.json";
         var task = "count files";
         var workspaceDir = "C:\\pet_projects\\tesat"; //".harness-workspace";
@@ -58,7 +58,7 @@ public class Program
         var result = await agent.RunAsync(task, cts.Token);
 
         var transcriptWriter = new TranscriptWriter();
-        await transcriptWriter.WriteAsync(result.Transcript);
+        await transcriptWriter.WriteAsync(result.Transcript.ToArray());
 
         Console.WriteLine(result.HitStepLimit
             ? $"\n== stopped: step limit ({result.Steps}) reached"

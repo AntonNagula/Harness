@@ -26,6 +26,7 @@ public sealed class WriteFileTool : ITool
         var content = Args.Required(arguments, "content");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         await File.WriteAllTextAsync(path, content, ct);
-        return $"Wrote {content.Length} chars to {_ws.Relative(path)}";
+        var resultText = $"Wrote {content.Length} chars to {_ws.Relative(path)}";
+        return resultText;
     }
 }

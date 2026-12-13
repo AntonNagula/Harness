@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Harness.Llm;
+using Harness.Models;
 
 namespace Harness.Tools.FileTools;
 
@@ -21,7 +21,7 @@ public sealed class TranscriptWriter
         _path = "C:\\pet_projects\\tesat\\answers.json";
     }
 
-    public async Task WriteAsync(IReadOnlyList<Message> transcript)
+    public async Task WriteAsync(Message[] transcript)
     {
         if (transcript is null)
         {

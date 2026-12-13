@@ -14,7 +14,7 @@ public sealed class ToolRegistry
         return this;
     }
 
-    public IReadOnlyList<ToolDefinition> Definitions => _tools.Values.Select(t => t.Definition).ToList();
+    public List<ToolDefinition> Definitions => _tools.Values.Select(t => t.Definition).ToList();
 
     public bool TryGet(string name, out ITool tool) => _tools.TryGetValue(name, out tool!);
 

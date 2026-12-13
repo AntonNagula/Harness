@@ -1,4 +1,5 @@
 using Harness.Llm;
+using Harness.Models;
 using Harness.Tools;
 using Harness.Tools.Interfaces;
 
@@ -13,8 +14,6 @@ public sealed record AgentOptions
         "You are a coding agent. Use the tools to inspect and change files in the workspace. " +
         "When the task is done, reply with a short summary and no tool calls.";
 }
-
-public sealed record AgentResult(string? FinalText, int Steps, bool HitStepLimit, IReadOnlyList<Message> Transcript);
 
 /// <summary>
 /// The core loop: ask the model, run any tool calls it makes, feed results back, repeat

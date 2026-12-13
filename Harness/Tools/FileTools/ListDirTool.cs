@@ -24,13 +24,30 @@ public sealed class ListDirTool : ITool
     public Task<string> ExecuteAsync(JsonElement arguments, CancellationToken ct)
     {
         var path = _ws.Resolve(Args.Optional(arguments, "path") ?? ".");
-        if (!Directory.Exists(path)) throw new ToolException($"Directory not found: {_ws.Relative(path)}");
+        if (!Directory.Exists(path))
+        {
+            throw new ToolException($"Directory not found: {_ws.Relative(path)}");
+        }
 
         var sb = new StringBuilder();
-        foreach (var dir in Directory.EnumerateDirectories(path).Order())
+        var directories = Directory.EnumerateFiles(path)
+            .Order()
+            .ToArray();
+
+        foreach (var dir in directories)
+        {
             sb.Append(Path.GetFileName(dir)).Append('/').AppendLine();
-        foreach (var file in Directory.EnumerateFiles(path).Order())
+        }
+
+        var files = Directory.EnumerateFiles(path)
+            .Order()
+            .ToArray();
+
+        foreach (var file in files)
+        {
             sb.AppendLine(Path.GetFileName(file));
+        }
+
         return Task.FromResult(sb.Length == 0 ? "(empty)" : sb.ToString());
     }
 }
