@@ -8,6 +8,7 @@ public sealed record AgentOptions
 {
     public int MaxSteps { get; init; } = 20;
     public int MaxToolOutputChars { get; init; } = 20_000;
+
     public string SystemPrompt { get; init; } =
         "You are a coding agent. Use the tools to inspect and change files in the workspace. " +
         "When the task is done, reply with a short summary and no tool calls.";
@@ -30,6 +31,7 @@ public sealed class AgentLoop
         _llm = llm;
         _tools = tools;
         _options = options ?? new AgentOptions();
+        MessageAdded = Print;
     }
 
     /// <summary>Raised for every message added to the transcript (for logging/UI).</summary>
@@ -47,10 +49,15 @@ public sealed class AgentLoop
             Add(history, reply);
 
             if (!reply.HasToolCalls)
+            {
                 return new AgentResult(reply.Text, step, false, history);
+            }
 
             foreach (var call in reply.ToolCalls!)
-                Add(history, new Message(Role.Tool, ToolResult: await ExecuteAsync(call, ct)));
+            {
+                var result = await ExecuteAsync(call, ct);
+                Add(history, new Message(Role.Tool, ToolResult: result));
+            }
         }
 
         return new AgentResult(null, _options.MaxSteps, true, history);
@@ -59,10 +66,15 @@ public sealed class AgentLoop
     private async Task<ToolResult> ExecuteAsync(ToolCall call, CancellationToken ct)
     {
         if (!_tools.TryGet(call.Name, out var tool))
+        {
             return new ToolResult(call.Id, $"Unknown tool '{call.Name}'.", IsError: true);
+        }
+
         try
         {
-            return new ToolResult(call.Id, Truncate(await tool.ExecuteAsync(call.Arguments, ct)));
+            var execute = await tool.ExecuteAsync(call.Arguments, ct);
+            var text = Truncate(execute);
+            return new ToolResult(call.Id, text);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -75,14 +87,52 @@ public sealed class AgentLoop
         }
     }
 
-    private string Truncate(string s) =>
-        s.Length <= _options.MaxToolOutputChars
-            ? s
-            : s[.._options.MaxToolOutputChars] + $"\n... [truncated {s.Length - _options.MaxToolOutputChars} chars]";
+    private string Truncate(string s)
+    {
+        if (s.Length <= _options.MaxToolOutputChars)
+        {
+            return s;
+        }
+
+        return s[.._options.MaxToolOutputChars] + $"\n... [truncated {s.Length - _options.MaxToolOutputChars} chars]";
+    }
 
     private void Add(List<Message> history, Message message)
     {
         history.Add(message);
         MessageAdded?.Invoke(message);
     }
+
+    private static void Print(Message m)
+    {
+        switch (m.Role)
+        {
+            case Role.System:
+                break;
+            case Role.User:
+                Console.WriteLine($"\n[user] {m.Text}");
+                break;
+            case Role.Assistant:
+            {
+                if (!string.IsNullOrEmpty(m.Text))
+                {
+                    Console.WriteLine($"\n[assistant] {m.Text}");
+                }
+
+                var toolCalls = m.ToolCalls is null ? [] : m.ToolCalls.ToArray();
+                foreach (var c in toolCalls)
+                {
+                    Console.WriteLine($"  -> {c.Name}({c.Arguments.GetRawText()})");
+                }
+
+                break;
+            }
+            case Role.Tool:
+                var r = m.ToolResult!;
+                Console.WriteLine($"  <- {(r.IsError ? "ERROR " : "")}{Indent(r.Content)}");
+                break;
+        }
+    }
+
+    private static string Indent(string s) => s.TrimEnd().Replace("\n", "\n     ");
 }

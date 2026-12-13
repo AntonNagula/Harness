@@ -19,11 +19,11 @@ public sealed class ShellTool : ITool
     }
 
     public ToolDefinition Definition { get; } = new(
-        "run_shell",
-        "Run a shell command in the workspace directory and return exit code, stdout and stderr.",
-        Args.Schema("""
-                    {"type":"object","properties":{"command":{"type":"string"},"timeout_seconds":{"type":"integer"}},"required":["command"]}
-                    """));
+        Name: "run_shell",
+        Description: "Run a shell command in the workspace directory and return exit code, stdout and stderr.",
+        InputSchema: Args.Schema("""
+                                 {"type":"object","properties":{"command":{"type":"string"},"timeout_seconds":{"type":"integer"}},"required":["command"]}
+                                 """));
 
     public async Task<string> ExecuteAsync(JsonElement arguments, CancellationToken ct)
     {
@@ -41,11 +41,12 @@ public sealed class ShellTool : ITool
         psi.CreateNoWindow = true;
 
         using var process = Process.Start(psi) ?? throw new ToolException("Failed to start process.");
-        var stdout = process.StandardOutput.ReadToEndAsync(ct);
-        var stderr = process.StandardError.ReadToEndAsync(ct);
+        var stdoutTask = process.StandardOutput.ReadToEndAsync(ct);
+        var stderrTask = process.StandardError.ReadToEndAsync(ct);
 
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeoutCts.CancelAfter(timeout);
+
         try
         {
             await process.WaitForExitAsync(timeoutCts.Token);
@@ -57,6 +58,9 @@ public sealed class ShellTool : ITool
             throw new ToolException($"Command timed out after {timeout.TotalSeconds:0}s.");
         }
 
-        return $"exit code: {process.ExitCode}\n--- stdout ---\n{await stdout}\n--- stderr ---\n{await stderr}";
+        await Task.WhenAll(stdoutTask, stderrTask);
+        var result =
+            $"exit code: {process.ExitCode}\n--- stdout ---\n{stdoutTask.Result}\n--- stderr ---\n{stderrTask.Result}";
+        return result;
     }
 }
