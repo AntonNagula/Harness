@@ -17,7 +17,7 @@ public class Program
                                    --transcript  Write the full conversation as JSON to this file
                                  """;
 
-    static async Task<int> Main(string[] args)
+    internal static async Task<int> Main(string[] args)
     {
         string? script = null, transcript = null, task = null;
         var workspaceDir = ".harness-workspace";

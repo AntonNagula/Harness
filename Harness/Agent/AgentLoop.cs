@@ -19,9 +19,18 @@ public sealed record AgentResult(string? FinalText, int Steps, bool HitStepLimit
 /// The core loop: ask the model, run any tool calls it makes, feed results back, repeat
 /// until the model answers without tool calls or the step limit is reached.
 /// </summary>
-public sealed class AgentLoop(ILlmClient llm, ToolRegistry tools, AgentOptions? options = null)
+public sealed class AgentLoop
 {
-    private readonly AgentOptions _options = options ?? new AgentOptions();
+    private readonly ILlmClient _llm;
+    private readonly ToolRegistry _tools;
+    private readonly AgentOptions _options;
+
+    public AgentLoop(ILlmClient llm, ToolRegistry tools, AgentOptions? options = null)
+    {
+        _llm = llm;
+        _tools = tools;
+        _options = options ?? new AgentOptions();
+    }
 
     /// <summary>Raised for every message added to the transcript (for logging/UI).</summary>
     public event Action<Message>? MessageAdded;
@@ -34,7 +43,7 @@ public sealed class AgentLoop(ILlmClient llm, ToolRegistry tools, AgentOptions? 
 
         for (var step = 1; step <= _options.MaxSteps; step++)
         {
-            var reply = await llm.CompleteAsync(history, tools.Definitions, ct);
+            var reply = await _llm.CompleteAsync(history, _tools.Definitions, ct);
             Add(history, reply);
 
             if (!reply.HasToolCalls)
@@ -49,7 +58,7 @@ public sealed class AgentLoop(ILlmClient llm, ToolRegistry tools, AgentOptions? 
 
     private async Task<ToolResult> ExecuteAsync(ToolCall call, CancellationToken ct)
     {
-        if (!tools.TryGet(call.Name, out var tool))
+        if (!_tools.TryGet(call.Name, out var tool))
             return new ToolResult(call.Id, $"Unknown tool '{call.Name}'.", IsError: true);
         try
         {

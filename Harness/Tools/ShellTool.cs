@@ -7,9 +7,16 @@ using Harness.Tools.Interfaces;
 namespace Harness.Tools;
 
 /// <summary>Runs a shell command with the workspace as working directory (cmd.exe on Windows, /bin/sh elsewhere).</summary>
-public sealed class ShellTool(Workspace ws) : ITool
+public sealed class ShellTool : ITool
 {
     private const int DefaultTimeoutSeconds = 60;
+
+    private readonly Workspace _ws;
+
+    public ShellTool(Workspace ws)
+    {
+        _ws = ws;
+    }
 
     public ToolDefinition Definition { get; } = new(
         "run_shell",
@@ -26,7 +33,7 @@ public sealed class ShellTool(Workspace ws) : ITool
         var psi = OperatingSystem.IsWindows()
             ? new ProcessStartInfo("cmd.exe", $"/d /s /c \"{command}\"")
             : new ProcessStartInfo("/bin/sh", ["-c", command]);
-        psi.WorkingDirectory = ws.Root;
+        psi.WorkingDirectory = _ws.Root;
         psi.RedirectStandardOutput = true;
         psi.RedirectStandardError = true;
         psi.UseShellExecute = false;

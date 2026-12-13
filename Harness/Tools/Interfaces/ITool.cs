@@ -12,4 +12,9 @@ public interface ITool
 }
 
 /// <summary>Thrown for bad input from the model; the message is shown to the model as-is.</summary>
-public sealed class ToolException(string message) : Exception(message);
+public sealed class ToolException : Exception
+{
+    public ToolException(string message) : base(message)
+    {
+    }
+}
